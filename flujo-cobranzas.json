@@ -3,13 +3,13 @@
   "nodes": [
     {
       "parameters": {},
-      "id": "0bb1e346-558f-47f9-8581-37f972a6bfbd",
-      "name": "When clicking ‘Execute workflow’",
+      "id": "78790fd5-2ee7-4aee-8652-bd230425aeec",
+      "name": "Iniciar",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
         0,
-        0
+        16
       ]
     },
     {
@@ -18,28 +18,30 @@
           "__rl": true,
           "value": "ID_DE_TU_GOOGLE_SHEET",
           "mode": "list",
-          "cachedResultName": "Cobranzas demo"
+          "cachedResultName": "deudores_prueba",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/ID_DE_TU_GOOGLE_SHEET/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
           "value": 997645569,
           "mode": "list",
-          "cachedResultName": "deudores_prueba.csv"
+          "cachedResultName": "deudores_prueba.csv",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/ID_DE_TU_GOOGLE_SHEET/edit#gid=997645569"
         },
         "options": {}
       },
-      "id": "95c2fb1f-7db8-402c-a8e7-cd5f932905b1",
-      "name": "Get row(s) in sheet",
+      "id": "50357d6b-bf2e-4fa5-a438-4b6313289d2a",
+      "name": "Leer deudores",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
         224,
-        0
+        16
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "TU_CREDENCIAL",
-          "name": "Tu cuenta de Google/Gmail"
+          "id": "TU_CREDENCIAL_GOOGLE",
+          "name": "Google Sheets account 4"
         }
       }
     },
@@ -49,13 +51,13 @@
         "fieldsToCompare": "id",
         "options": {}
       },
-      "id": "585904e6-5317-4175-8257-f76b9b18f36c",
-      "name": "Remove Duplicates",
+      "id": "daaabaf6-25f7-4cb2-87d8-c6d2819b56c5",
+      "name": "Quitar duplicados",
       "type": "n8n-nodes-base.removeDuplicates",
       "typeVersion": 2,
       "position": [
         448,
-        0
+        16
       ]
     },
     {
@@ -93,13 +95,13 @@
         "looseTypeValidation": true,
         "options": {}
       },
-      "id": "3f017da1-7ba7-4a4d-9b49-f6757291feae",
-      "name": "Filter",
+      "id": "9096ab10-8d43-429f-ba49-aa7d8fc36e9a",
+      "name": "Descartar sin email o al día",
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.4,
       "position": [
         672,
-        0
+        16
       ]
     },
     {
@@ -117,13 +119,13 @@
         "includeOtherFields": true,
         "options": {}
       },
-      "id": "87319c60-5386-4bfe-83f4-439cd9a87fe1",
-      "name": "Edit Fields",
+      "id": "9c583d8a-f117-47c3-b3f0-b8ea8f785049",
+      "name": "Calcular segmento",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
       "position": [
         896,
-        0
+        16
       ]
     },
     {
@@ -133,18 +135,19 @@
         "message": "=Hola {{ $json.nombre }}, registramos un atraso de {{ $json.dias_atraso }} días por ${{ $json.monto_adeudado }}",
         "options": {}
       },
-      "id": "6599e37f-dfe3-4734-9394-abc27889f61c",
-      "name": "Send a message",
+      "id": "b6703412-d32c-41d4-8891-85ad911d974f",
+      "name": "Enviar email",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.3,
       "position": [
         1120,
-        0
+        16
       ],
+      "webhookId": "ID_WEBHOOK",
       "credentials": {
         "gmailOAuth2": {
-          "id": "TU_CREDENCIAL",
-          "name": "Tu cuenta de Google/Gmail"
+          "id": "TU_CREDENCIAL_GMAIL",
+          "name": "Gmail account"
         }
       },
       "onError": "continueErrorOutput"
@@ -156,22 +159,24 @@
           "__rl": true,
           "value": "ID_DE_TU_GOOGLE_SHEET",
           "mode": "list",
-          "cachedResultName": "Cobranzas demo"
+          "cachedResultName": "deudores_prueba",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/ID_DE_TU_GOOGLE_SHEET/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
           "value": 776602679,
           "mode": "list",
-          "cachedResultName": "Registro"
+          "cachedResultName": "Registro",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/ID_DE_TU_GOOGLE_SHEET/edit#gid=776602679"
         },
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
+            "id": "={{ $('Calcular segmento').item.json.id }}",
+            "nombre": "={{ $('Calcular segmento').item.json.nombre }}",
+            "fecha_envio": "={{$now}}",
             "estado": "enviado",
-            "id": "={{ $('Edit Fields').item.json.id }}",
-            "nombre": "={{ $('Edit Fields').item.json.nombre }}",
-            "fecha_envio": "={{ $now }}",
-            "segmento": "={{ $('Edit Fields').item.json.segmento }}"
+            "segmento": "={{ $('Calcular segmento').item.json.segmento }}"
           },
           "matchingColumns": [
             "id"
@@ -184,7 +189,8 @@
               "defaultMatch": true,
               "display": true,
               "type": "string",
-              "canBeUsedToMatch": true
+              "canBeUsedToMatch": true,
+              "removed": false
             },
             {
               "id": "nombre",
@@ -232,14 +238,14 @@
       "typeVersion": 4.7,
       "position": [
         1360,
-        -16
+        0
       ],
-      "id": "970e7ac3-66b8-4769-87b5-e1ad5fb0d0f6",
-      "name": "Append row in sheet",
+      "id": "bf09f198-e668-42a7-8c3a-0ffcd5462a38",
+      "name": "Registrar envío OK",
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "TU_CREDENCIAL",
-          "name": "Tu cuenta de Google/Gmail"
+          "id": "TU_CREDENCIAL_GOOGLE",
+          "name": "Google Sheets account 4"
         }
       }
     },
@@ -250,21 +256,23 @@
           "__rl": true,
           "value": "ID_DE_TU_GOOGLE_SHEET",
           "mode": "list",
-          "cachedResultName": "Cobranzas demo"
+          "cachedResultName": "deudores_prueba",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/ID_DE_TU_GOOGLE_SHEET/edit?usp=drivesdk"
         },
         "sheetName": {
           "__rl": true,
           "value": 776602679,
           "mode": "list",
-          "cachedResultName": "Registro"
+          "cachedResultName": "Registro",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/ID_DE_TU_GOOGLE_SHEET/edit#gid=776602679"
         },
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "id": "={{ $('Edit Fields').item.json.id }}",
-            "nombre": "={{ $('Edit Fields').item.json.nombre }}",
-            "segmento": "={{ $('Edit Fields').item.json.segmento }}",
+            "id": "={{ $('Calcular segmento').item.json.id }}",
+            "nombre": "={{ $('Calcular segmento').item.json.nombre }}",
             "fecha_envio": "={{ $now }}",
+            "segmento": "={{ $('Calcular segmento').item.json.segmento }}",
             "estado": "error"
           },
           "matchingColumns": [
@@ -321,95 +329,93 @@
           "attemptToConvertTypes": false,
           "convertFieldsToString": false
         },
-        "options": {
-          "cellFormat": "=USER_ENTERED"
-        }
+        "options": {}
       },
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
         1360,
-        208
+        224
       ],
-      "id": "ca5a1511-677c-460b-b3ee-7f837d7ba45d",
-      "name": "Append row in sheet1",
+      "id": "37e36103-7721-4bf6-a1b1-1ed0494f6654",
+      "name": "Registrar error en envío",
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "TU_CREDENCIAL",
-          "name": "Tu cuenta de Google/Gmail"
+          "id": "TU_CREDENCIAL_GOOGLE",
+          "name": "Google Sheets account 4"
         }
       }
     }
   ],
   "pinData": {},
   "connections": {
-    "When clicking ‘Execute workflow’": {
+    "Iniciar": {
       "main": [
         [
           {
-            "node": "Get row(s) in sheet",
+            "node": "Leer deudores",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Get row(s) in sheet": {
+    "Leer deudores": {
       "main": [
         [
           {
-            "node": "Remove Duplicates",
+            "node": "Quitar duplicados",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Remove Duplicates": {
+    "Quitar duplicados": {
       "main": [
         [
           {
-            "node": "Filter",
+            "node": "Descartar sin email o al día",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Filter": {
+    "Descartar sin email o al día": {
       "main": [
         [
           {
-            "node": "Edit Fields",
+            "node": "Calcular segmento",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Edit Fields": {
+    "Calcular segmento": {
       "main": [
         [
           {
-            "node": "Send a message",
+            "node": "Enviar email",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Send a message": {
+    "Enviar email": {
       "main": [
         [
           {
-            "node": "Append row in sheet",
+            "node": "Registrar envío OK",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Append row in sheet1",
+            "node": "Registrar error en envío",
             "type": "main",
             "index": 0
           }
@@ -422,9 +428,12 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
+  "versionId": "ID_DE_VERSION",
   "meta": {
-    "templateCredsSetupCompleted": true
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ID_DE_INSTANCIA"
   },
   "nodeGroups": [],
+  "id": "ID_DEL_FLUJO",
   "tags": []
 }
